@@ -1,1 +1,249 @@
+<!DOCTYPE html>
 
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<title>My Surgical Cards</title>
+
+<style>
+
+* { box-sizing: border-box; }
+
+body {
+
+  margin: 0;
+
+  background: #10243b;
+
+  color: white;
+
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+
+}
+
+main {
+
+  max-width: 950px;
+
+  margin: auto;
+
+  padding: 28px 20px;
+
+}
+
+h1 {
+
+  font-size: 32px;
+
+  margin-bottom: 6px;
+
+}
+
+.subtitle {
+
+  color: #b6c9da;
+
+  margin-bottom: 28px;
+
+}
+
+input {
+
+  width: 100%;
+
+  padding: 17px;
+
+  border: none;
+
+  border-radius: 12px;
+
+  background: #203950;
+
+  color: white;
+
+  font-size: 17px;
+
+  margin-bottom: 24px;
+
+}
+
+input::placeholder {
+
+  color: #b6c9da;
+
+}
+
+.grid {
+
+  display: grid;
+
+  grid-template-columns: repeat(2, 1fr);
+
+  gap: 16px;
+
+}
+
+.tile {
+
+  background: white;
+
+  color: #10243b;
+
+  border-radius: 18px;
+
+  border: none;
+
+  min-height: 145px;
+
+  padding: 20px 8px;
+
+  font-size: 19px;
+
+  font-weight: 600;
+
+}
+
+.icon {
+
+  display: block;
+
+  color: #087f8c;
+
+  font-size: 38px;
+
+  margin-bottom: 12px;
+
+}
+
+.create {
+
+  width: 100%;
+
+  background: #087f8c;
+
+  color: white;
+
+  border: none;
+
+  border-radius: 14px;
+
+  padding: 20px;
+
+  font-size: 19px;
+
+  font-weight: 600;
+
+  margin-top: 24px;
+
+}
+
+footer {
+
+  text-align: center;
+
+  color: #b6c9da;
+
+  font-size: 13px;
+
+  margin-top: 30px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<h1>My Surgical Cards</h1>
+
+<div class="subtitle">
+
+Surgical Preference Card Library
+
+</div>
+
+<input type="search"
+
+placeholder="Search surgeons or procedures..."
+
+disabled>
+
+<div class="grid">
+
+<button class="tile" disabled>
+
+<span class="icon">♙</span>
+
+Surgeons
+
+</button>
+
+<button class="tile" disabled>
+
+<span class="icon">☷</span>
+
+Procedures
+
+</button>
+
+<button class="tile" disabled>
+
+<span class="icon">✚</span>
+
+Specialties
+
+</button>
+
+<button class="tile" disabled>
+
+<span class="icon">▧</span>
+
+Photo Library
+
+</button>
+
+<button class="tile" disabled>
+
+<span class="icon">☆</span>
+
+Favorites
+
+</button>
+
+<button class="tile" disabled>
+
+<span class="icon">▤</span>
+
+All Cards
+
+</button>
+
+</div>
+
+<button class="create" disabled>
+
++ Create New Preference Card
+
+</button>
+
+<footer>
+
+My Surgical Cards · Design Preview
+
+</footer>
+
+</main>
+
+</body>
+
+</html>
