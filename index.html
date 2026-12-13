@@ -1,835 +1,592 @@
+
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <meta name="apple-mobile-web-app-capable" content="yes">
-
 <title>My Surgical Cards</title>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-
-* {box-sizing:border-box}
-
-body {
-
-  margin:0;
-
-  background:#10243b;
-
-  color:white;
-
-  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
-
-}
-
-main {
-
-  max-width:950px;
-
-  margin:auto;
-
-  padding:28px 20px;
-
-}
-
-h1 {font-size:32px;margin-bottom:6px}
-
-.subtitle {color:#b6c9da;margin-bottom:24px}
-
-button,input,textarea {font:inherit}
-
-button {cursor:pointer}
-
-input,textarea {
-
-  width:100%;
-
-  padding:15px;
-
-  border:1px solid #d5dce4;
-
-  border-radius:10px;
-
-  font-size:17px;
-
-}
-
-textarea {min-height:110px;resize:vertical}
-
-#search {
-
-  background:#203950;
-
-  color:white;
-
-  border:0;
-
-  margin-bottom:24px;
-
-}
-
-#search::placeholder {color:#b6c9da}
-
-.grid {
-
-  display:grid;
-
-  grid-template-columns:repeat(2,1fr);
-
-  gap:16px;
-
-}
-
-.tile {
-
-  background:white;
-
-  color:#10243b;
-
-  border-radius:18px;
-
-  border:0;
-
-  min-height:145px;
-
-  padding:20px 8px;
-
-  font-size:19px;
-
-  font-weight:600;
-
-}
-
-.icon {
-
-  display:block;
-
-  color:#087f8c;
-
-  font-size:38px;
-
-  margin-bottom:12px;
-
-}
-
-.primary {
-
-  width:100%;
-
-  background:#087f8c;
-
-  color:white;
-
-  border:0;
-
-  border-radius:12px;
-
-  padding:17px;
-
-  font-weight:600;
-
-  margin-top:18px;
-
-}
-
-.panel {
-
-  background:white;
-
-  color:#10243b;
-
-  padding:20px;
-
-  border-radius:16px;
-
-  margin-top:16px;
-
-}
-
-label {
-
-  display:block;
-
-  font-weight:600;
-
-  margin:16px 0 8px;
-
-}
-
-details {
-
-  border-bottom:1px solid #d5dce4;
-
-  padding:18px 0;
-
-}
-
-summary {
-
-  cursor:pointer;
-
-  font-weight:600;
-
-  color:#087f8c;
-
-}
-
-details textarea {margin-top:15px}
-
-.back {
-
-  background:transparent;
-
-  color:white;
-
-  border:1px solid #7890a5;
-
-  border-radius:10px;
-
-  padding:12px 18px;
-
-}
-
-.actions {
-
-  display:flex;
-
-  flex-wrap:wrap;
-
-  gap:8px;
-
-  margin-top:16px;
-
-}
-
-.actions button {
-
-  padding:12px;
-
-  background:#edf5f6;
-
-  color:#087f8c;
-
-  border:0;
-
-  border-radius:8px;
-
-}
-
-footer {
-
-  text-align:center;
-
-  color:#b6c9da;
-
-  font-size:13px;
-
-  margin-top:30px;
-
-}
-
-.notice {
-
-  font-size:14px;
-
-  color:#b6c9da;
-
-  line-height:1.5;
-
-}
-
-[hidden] {display:none!important}
-
+*{box-sizing:border-box}
+body{margin:0;background:#10243b;color:white;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+main{max-width:950px;margin:auto;padding:28px 20px}
+h1{font-size:32px;margin-bottom:6px}
+.subtitle{color:#b6c9da;margin-bottom:24px}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5}
+input,textarea{width:100%;padding:15px;border:1px solid #d5dce4;border-radius:10px;font-size:17px}
+textarea{min-height:110px;resize:vertical}
+#search{background:#203950;color:white;border:0;margin-bottom:24px}
+#search::placeholder{color:#b6c9da}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.tile{background:white;color:#10243b;border-radius:18px;border:0;min-height:145px;padding:20px 8px;font-size:19px;font-weight:600}
+.icon{display:block;color:#087f8c;font-size:38px;margin-bottom:12px}
+.primary{width:100%;background:#087f8c;color:white;border:0;border-radius:12px;padding:17px;font-weight:600;margin-top:18px}
+.panel{background:white;color:#10243b;padding:20px;border-radius:16px;margin-top:16px}
+label{display:block;font-weight:600;margin:16px 0 8px}
+details{border-bottom:1px solid #d5dce4;padding:18px 0}
+summary{cursor:pointer;font-weight:600;color:#087f8c}
+details textarea{margin-top:15px}
+.back{background:transparent;color:white;border:1px solid #7890a5;border-radius:10px;padding:12px 18px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.actions button{padding:12px;background:#edf5f6;color:#087f8c;border:0;border-radius:8px}
+footer{text-align:center;color:#b6c9da;font-size:13px;margin-top:30px}
+.notice{font-size:14px;color:#b6c9da;line-height:1.5}
+[hidden]{display:none!important}
+#login{max-width:460px;margin:40px auto}
+#status{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
-
 </head>
-
 <body>
-
 <main>
 
-<section id="home">
-
+<section id="login">
 <h1>My Surgical Cards</h1>
+<div class="subtitle">Private Preference Card Library</div>
+<form id="loginForm" class="panel">
+<label for="email">Email Address</label>
+<input id="email" type="email" autocomplete="username" required>
+<label for="password">Password</label>
+<input id="password" type="password" autocomplete="current-password" required>
+<button class="primary" type="submit">Sign In</button>
+</form>
+<footer>My Surgical Cards · Version 3</footer>
+</section>
 
-<div class="subtitle">
-
-Surgical Preference Card Library
-
+<div id="account" hidden>
+<button class="back" onclick="logout()">Sign Out</button>
+<button class="back" onclick="refreshCards()">Refresh Cards</button>
 </div>
 
+<p id="status" role="status" class="notice"></p>
+
+<section id="home" hidden>
+<h1>My Surgical Cards</h1>
+<div class="subtitle">Surgical Preference Card Library</div>
+
 <input id="search" type="search"
-
 placeholder="Search surgeons or procedures..."
-
 oninput="searchCards(this.value)">
 
 <div class="grid">
-
 <button class="tile" onclick="groups('surgeon','Surgeons')">
-
 <span class="icon">♙</span>Surgeons
-
 </button>
-
-<button class="tile" onclick="groups('procedure','Procedures')">
-
+<button class="tile" onclick="groups('procedure_name','Procedures')">
 <span class="icon">☷</span>Procedures
-
 </button>
-
 <button class="tile" onclick="groups('specialty','Specialties')">
-
 <span class="icon">✚</span>Specialties
-
 </button>
-
 <button class="tile" onclick="photoLibrary()">
-
 <span class="icon">▧</span>Photo Library
-
 </button>
-
 <button class="tile" onclick="showCards(cards.filter(c=>c.favorite),'Favorites')">
-
 <span class="icon">☆</span>Favorites
-
 </button>
-
 <button class="tile" onclick="showCards(cards,'All Cards')">
-
 <span class="icon">▤</span>All Cards
-
 </button>
-
 </div>
 
 <button class="primary" onclick="openCard()">
-
 + Create New Preference Card
-
 </button>
 
 <div id="searchResults"></div>
-
-<footer>
-
-My Surgical Cards · Version 2
-
-</footer>
-
-<p class="notice">
-
-Test version. Fictional information only.
-
-Cards are saved on this device, not synchronized.
-
-</p>
-
+<footer>My Surgical Cards · Version 3</footer>
+<p class="notice">Cloud test version. Fictional information only until security and synchronization are verified.</p>
 </section>
 
 <section id="editor" hidden>
-
 <button class="back" onclick="goHome()">← Home</button>
-
 <h2 id="editorTitle">New Preference Card</h2>
-
 <form id="cardForm" class="panel">
 
-<label>Surgeon's Name</label>
-
+<label for="surgeon">Surgeon's Name</label>
 <input id="surgeon" required>
 
-<label>Specialty</label>
-
+<label for="specialty">Specialty</label>
 <input id="specialty" required>
 
-<label>Procedure Name</label>
-
-<input id="procedure" required>
+<label for="procedure_name">Procedure Name</label>
+<input id="procedure_name" required>
 
 <div id="sections"></div>
 
 <details>
-
 <summary>Setup Photographs</summary>
-
 <p>Secure photo storage will be added later.</p>
-
 </details>
 
-<button class="primary" type="submit">
-
-Save Preference Card
-
-</button>
-
+<button class="primary" type="submit">Save Preference Card</button>
 </form>
-
 </section>
 
 <section id="library" hidden>
-
 <button class="back" onclick="goHome()">← Home</button>
-
 <h2 id="libraryTitle"></h2>
-
 <div id="cardList"></div>
-
 </section>
 
 </main>
-
 <script>
 
-const fields = [
+const SUPABASE_URL =
+"https://wqtruaxjhmlzfdypejeq.supabase.co";
 
-  "Patient Positioning",
-
-  "Skin Prep",
-
-  "Draping",
-
-  "Instrument Trays",
-
-  "Individual Instruments",
-
-  "Equipment",
-
-  "Supplies & Disposables",
-
-  "Sutures",
-
-  "Medications & Solutions",
-
-  "Dressings",
-
-  "Surgeon's Special Preferences",
-
-  "Additional Notes"
-
-];
+const SUPABASE_KEY =
+"sb_publishable_AaUzW3PaHUOAOfgQdb4igw_gf4aOMaa";
 
 const el = id => document.getElementById(id);
 
-const storageKey = "mySurgicalCardsV2";
+const fields = [
+["positioning","Patient Positioning"],
+["skin_prep","Skin Prep"],
+["draping","Draping"],
+["instrument_trays","Instrument Trays"],
+["instruments","Individual Instruments"],
+["equipment","Equipment"],
+["supplies","Supplies & Disposables"],
+["sutures","Sutures"],
+["medications","Medications & Solutions"],
+["dressings","Dressings"],
+["preferences","Surgeon's Special Preferences"],
+["notes","Additional Notes"]
+];
 
-let cards = [];
+let cards=[];
+let editing=null;
+let user=null;
+let busy=false;
 
-let editing = null;
-
-try {
-
-  cards = JSON.parse(localStorage.getItem(storageKey) || "[]");
-
-  if (!Array.isArray(cards)) cards = [];
-
-} catch {
-
-  alert("Saved cards could not be loaded.");
-
+function status(message){
+el("status").textContent=message;
 }
-
-fields.forEach((name,i)=>{
-
-  const details=document.createElement("details");
-
-  const summary=document.createElement("summary");
-
-  summary.textContent=name;
-
-  const area=document.createElement("textarea");
-
-  area.id="field"+i;
-
-  area.placeholder="Enter items, quantities or notes, one per line";
-
-  details.append(summary,area);
-
-  el("sections").append(details);
-
-});
 
 function screen(name){
-
-  ["home","editor","library"].forEach(id=>{
-
-    el(id).hidden=id!==name;
-
-  });
-
-  window.scrollTo(0,0);
-
+["login","home","editor","library"].forEach(id=>{
+el(id).hidden=id!==name;
+});
+el("account").hidden=!user;
+window.scrollTo(0,0);
 }
+
+function clearPrivate(){
+cards=[];
+editing=null;
+el("cardForm").reset();
+el("cardList").replaceChildren();
+el("searchResults").replaceChildren();
+el("search").value="";
+}
+
+function lock(){
+user=null;
+clearPrivate();
+screen("login");
+}
+
+if(!window.supabase){
+status("Connection library could not load. Please reload when online.");
+el("loginForm").querySelector("button").disabled=true;
+throw new Error("Supabase library unavailable");
+}
+
+const db=window.supabase.createClient(
+SUPABASE_URL,SUPABASE_KEY
+);
+
+fields.forEach(([key,name])=>{
+const details=document.createElement("details");
+const summary=document.createElement("summary");
+summary.textContent=name;
+const area=document.createElement("textarea");
+area.id="field_"+key;
+area.setAttribute("aria-label",name);
+area.placeholder="Enter items, quantities or notes, one per line";
+details.append(summary,area);
+el("sections").append(details);
+});
+
+async function loadCards(){
+if(!user)return false;
+const owner=user.id;
+let result=[];
+for(let start=0;;start+=500){
+const {data,error}=await db.from("preference_cards")
+.select("*")
+.eq("user_id",owner)
+.order("id")
+.range(start,start+499);
+
+if(error)throw error;
+if(!user||user.id!==owner)return false;
+result.push(...data);
+if(data.length<500)break;
+}
+cards=result;
+return true;
+}
+
+async function refreshCards(){
+if(busy||!user)return;
+busy=true;
+status("Loading cloud cards...");
+try{
+if(await loadCards()){
+goHome();
+status("Cloud cards loaded.");
+}
+}catch(error){
+status("Unable to load cards: "+error.message);
+}finally{
+busy=false;
+}
+}
+
+async function activate(){
+const {data,error}=await db.auth.getUser();
+if(error||!data.user){
+lock();
+status("Please sign in.");
+return;
+}
+user=data.user;
+clearPrivate();
+await refreshCards();
+if(user)screen("home");
+}
+
+el("loginForm").addEventListener("submit",async event=>{
+event.preventDefault();
+if(busy)return;
+busy=true;
+const submit=event.target.querySelector("button");
+submit.disabled=true;
+status("Signing in...");
+try{
+const {error}=await db.auth.signInWithPassword({
+email:el("email").value.trim(),
+password:el("password").value
+});
+el("password").value="";
+if(error)throw error;
+busy=false;
+await activate();
+}catch(error){
+lock();
+status("Sign in failed: "+error.message);
+}finally{
+busy=false;
+submit.disabled=false;
+}
+});
+
+async function logout(){
+if(busy)return;
+busy=true;
+lock();
+try{
+const {error}=await db.auth.signOut();
+if(error)throw error;
+status("Signed out.");
+}catch(error){
+status("Sign out could not be completed. Close the app and retry: "+error.message);
+}finally{
+busy=false;
+}
+}
+
+db.auth.onAuthStateChange((event)=>{
+if(event==="SIGNED_OUT"){
+lock();
+status("Signed out. Please sign in.");
+}
+});
 
 function goHome(){
-
-  el("search").value="";
-
-  el("searchResults").replaceChildren();
-
-  screen("home");
-
-}
-
-function persist(next){
-
-  try {
-
-    localStorage.setItem(storageKey,JSON.stringify(next));
-
-    cards=next;
-
-    return true;
-
-  } catch {
-
-    alert("Unable to save. Please check your device storage.");
-
-    return false;
-
-  }
-
+if(!user)return lock();
+el("search").value="";
+el("searchResults").replaceChildren();
+screen("home");
 }
 
 function openCard(id=null){
+if(!user||busy)return;
+editing=id;
+const card=cards.find(c=>c.id===id);
+el("cardForm").reset();
+el("editorTitle").textContent=card?
+"Edit Preference Card":"New Preference Card";
 
-  editing=id;
+["surgeon","specialty","procedure_name"].forEach(key=>{
+el(key).value=card?(card[key]||""):"";
+});
 
-  const card=cards.find(c=>c.id===id);
+fields.forEach(([key])=>{
+el("field_"+key).value=card?(card[key]||""):"";
+});
 
-  el("cardForm").reset();
+document.querySelectorAll("#editor details")
+.forEach(d=>d.open=false);
 
-  el("editorTitle").textContent=card?
-
-    "Edit Preference Card":"New Preference Card";
-
-  ["surgeon","specialty","procedure"].forEach(key=>{
-
-    el(key).value=card?card[key]:"";
-
-  });
-
-  fields.forEach((name,i)=>{
-
-    el("field"+i).value=card?(card.notes[i]||""):"";
-
-  });
-
-  document.querySelectorAll("#editor details").forEach(d=>d.open=false);
-
-  screen("editor");
-
+screen("editor");
 }
 
-el("cardForm").addEventListener("submit",event=>{
+async function changeCard(operation,after){
+if(busy||!user)return;
+busy=true;
+status("Saving to cloud...");
+try{
+const {error,data}=await operation();
+if(error)throw error;
+if(!data||!data.length){
+throw new Error("No record was changed. Refresh and check your access.");
+}
+if(await loadCards()){
+status("Cloud changes saved.");
+busy=false;
+after(data[0]);
+}
+}catch(error){
+status("Unable to complete change: "+error.message+
+". Refresh before retrying if the connection was interrupted.");
+}finally{
+busy=false;
+}
+}
 
-  event.preventDefault();
+el("cardForm").addEventListener("submit",async event=>{
+event.preventDefault();
+if(!user||busy)return;
 
-  const previous=cards.find(c=>c.id===editing);
+const card={
+surgeon:el("surgeon").value.trim(),
+specialty:el("specialty").value.trim(),
+procedure_name:el("procedure_name").value.trim()
+};
 
-  const card={
+if(!card.surgeon||!card.specialty||!card.procedure_name){
+status("Please complete the first three fields.");
+return;
+}
 
-    id:editing||crypto.randomUUID(),
+fields.forEach(([key])=>{
+card[key]=el("field_"+key).value;
+});
 
-    surgeon:el("surgeon").value.trim(),
+const id=editing;
+const owner=user.id;
+const submit=event.target.querySelector("button");
+submit.disabled=true;
 
-    specialty:el("specialty").value.trim(),
-
-    procedure:el("procedure").value.trim(),
-
-    favorite:previous?previous.favorite:false,
-
-    notes:fields.map((name,i)=>el("field"+i).value)
-
-  };
-
-  if(!card.surgeon||!card.specialty||!card.procedure){
-
-    alert("Please complete the first three fields.");
-
-    return;
-
-  }
-
-  const next=cards.filter(c=>c.id!==card.id);
-
-  next.push(card);
-
-  if(persist(next)){
-
-    showCards(cards,"All Cards");
-
-  }
-
+try{
+await changeCard(
+()=>id?
+db.from("preference_cards").update(card)
+.eq("id",id).eq("user_id",owner).select("id"):
+db.from("preference_cards").insert({
+...card,user_id:owner,favorite:false
+}).select("id"),
+()=>showCards(cards,"All Cards")
+);
+}finally{
+submit.disabled=false;
+}
 });
 
 function button(label,action){
-
-  const b=document.createElement("button");
-
-  b.textContent=label;
-
-  b.onclick=action;
-
-  return b;
-
+const b=document.createElement("button");
+b.textContent=label;
+b.onclick=action;
+return b;
 }
 
 function renderCards(list,target,refresh){
+target.replaceChildren();
 
-  target.replaceChildren();
+if(!list.length){
+const p=document.createElement("p");
+p.textContent="No preference cards found.";
+target.append(p);
+return;
+}
 
-  if(!list.length){
+list.forEach(card=>{
+const panel=document.createElement("div");
+panel.className="panel";
 
-    const p=document.createElement("p");
+const title=document.createElement("h3");
+title.textContent=(card.favorite?"★ ":"")+card.procedure_name;
 
-    p.textContent="No preference cards found.";
+const info=document.createElement("p");
+info.textContent=card.surgeon+" · "+card.specialty;
 
-    target.append(p);
+const actions=document.createElement("div");
+actions.className="actions";
 
-    return;
+actions.append(
+button("View",()=>viewCard(card.id)),
+button("Edit",()=>openCard(card.id)),
 
-  }
+button(card.favorite?"★ Unfavorite":"☆ Favorite",()=>{
+if(!user)return;
+changeCard(
+()=>db.from("preference_cards")
+.update({favorite:!card.favorite})
+.eq("id",card.id).eq("user_id",user.id).select("id"),
+refresh
+);
+}),
 
-  list.forEach(card=>{
+button("Duplicate",()=>{
+if(!user)return;
+const copy={
+user_id:user.id,
+surgeon:card.surgeon,
+specialty:card.specialty,
+procedure_name:card.procedure_name+" (Copy)",
+favorite:false
+};
+fields.forEach(([key])=>copy[key]=card[key]);
 
-    const panel=document.createElement("div");
+changeCard(
+()=>db.from("preference_cards").insert(copy).select("id"),
+saved=>openCard(saved.id)
+);
+}),
 
-    panel.className="panel";
+button("Delete",()=>{
+if(!user)return;
+if(confirm("Delete this preference card from the cloud?")){
+changeCard(
+()=>db.from("preference_cards").delete()
+.eq("id",card.id).eq("user_id",user.id).select("id"),
+refresh
+);
+}
+})
+);
 
-    const title=document.createElement("h3");
-
-    title.textContent=(card.favorite?"★ ":"")+card.procedure;
-
-    const info=document.createElement("p");
-
-    info.textContent=card.surgeon+" · "+card.specialty;
-
-    const actions=document.createElement("div");
-
-    actions.className="actions";
-
-    actions.append(
-
-      button("View",()=>viewCard(card.id)),
-
-      button("Edit",()=>openCard(card.id)),
-
-      button(card.favorite?"★ Unfavorite":"☆ Favorite",()=>{
-
-        const next=cards.map(c=>c.id===card.id?
-
-          {...c,favorite:!c.favorite}:c);
-
-        if(persist(next))refresh();
-
-      }),
-
-      button("Duplicate",()=>{
-
-        const copy={
-
-          ...card,
-
-          id:crypto.randomUUID(),
-
-          favorite:false,
-
-          procedure:card.procedure+" (Copy)"
-
-        };
-
-        if(persist([...cards,copy]))openCard(copy.id);
-
-      }),
-
-      button("Delete",()=>{
-
-        if(confirm("Delete this preference card?")){
-
-          if(persist(cards.filter(c=>c.id!==card.id)))refresh();
-
-        }
-
-      })
-
-    );
-
-    panel.append(title,info,actions);
-
-    target.append(panel);
-
-  });
-
+panel.append(title,info,actions);
+target.append(panel);
+});
 }
 
 function showCards(list,title){
+if(!user)return lock();
+el("libraryTitle").textContent=title;
+const ids=list.map(c=>c.id);
 
-  el("libraryTitle").textContent=title;
+renderCards(list,el("cardList"),()=>{
+const updated=title==="All Cards"?cards:
+title==="Favorites"?cards.filter(c=>c.favorite):
+cards.filter(c=>ids.includes(c.id));
+showCards(updated,title);
+});
 
-  const ids=list.map(c=>c.id);
-
-  renderCards(list,el("cardList"),()=>{
-
-    const updated=title==="All Cards"?cards:
-
-      title==="Favorites"?cards.filter(c=>c.favorite):
-
-      cards.filter(c=>ids.includes(c.id));
-
-    showCards(updated,title);
-
-  });
-
-  screen("library");
-
+screen("library");
 }
 
 function viewCard(id){
+if(!user)return lock();
+const card=cards.find(c=>c.id===id);
+if(!card)return;
 
-  const card=cards.find(c=>c.id===id);
+el("libraryTitle").textContent=card.procedure_name;
+const target=el("cardList");
+target.replaceChildren();
 
-  if(!card)return;
+const panel=document.createElement("div");
+panel.className="panel";
 
-  el("libraryTitle").textContent=card.procedure;
+const info=document.createElement("h3");
+info.textContent=card.surgeon+" · "+card.specialty;
+panel.append(info);
 
-  const target=el("cardList");
+fields.forEach(([key,name])=>{
+const heading=document.createElement("h4");
+heading.textContent=name;
 
-  target.replaceChildren();
+const notes=document.createElement("p");
+notes.style.whiteSpace="pre-wrap";
+notes.textContent=card[key]||"Not entered";
+panel.append(heading,notes);
+});
 
-  const panel=document.createElement("div");
+const actions=document.createElement("div");
+actions.className="actions";
+actions.append(
+button("Edit Card",()=>openCard(id)),
+button("All Cards",()=>showCards(cards,"All Cards"))
+);
 
-  panel.className="panel";
-
-  const info=document.createElement("h3");
-
-  info.textContent=card.surgeon+" · "+card.specialty;
-
-  panel.append(info);
-
-  fields.forEach((name,i)=>{
-
-    const heading=document.createElement("h4");
-
-    heading.textContent=name;
-
-    const notes=document.createElement("p");
-
-    notes.style.whiteSpace="pre-wrap";
-
-    notes.textContent=card.notes[i]||"Not entered";
-
-    panel.append(heading,notes);
-
-  });
-
-  const actions=document.createElement("div");
-
-  actions.className="actions";
-
-  actions.append(
-
-    button("Edit Card",()=>openCard(id)),
-
-    button("All Cards",()=>showCards(cards,"All Cards"))
-
-  );
-
-  panel.append(actions);
-
-  target.append(panel);
-
-  screen("library");
-
+panel.append(actions);
+target.append(panel);
+screen("library");
 }
 
 function groups(key,title){
+if(!user)return lock();
+el("libraryTitle").textContent=title;
+const target=el("cardList");
+target.replaceChildren();
 
-  el("libraryTitle").textContent=title;
+const names=[...new Set(cards.map(c=>c[key]))].sort();
 
-  const target=el("cardList");
+if(!names.length){
+target.textContent="No cards yet. Create a preference card first.";
+}
 
-  target.replaceChildren();
+names.forEach(name=>{
+const panel=document.createElement("div");
+panel.className="panel";
+const b=button(name,()=>{
+showCards(cards.filter(c=>c[key]===name),name);
+});
+b.className="primary";
+panel.append(b);
+target.append(panel);
+});
 
-  const names=[...new Set(cards.map(c=>c[key]))].sort();
-
-  if(!names.length){
-
-    target.textContent="No cards yet. Create a preference card first.";
-
-  }
-
-  names.forEach(name=>{
-
-    const panel=document.createElement("div");
-
-    panel.className="panel";
-
-    const b=button(name,()=>{
-
-      showCards(cards.filter(c=>c[key]===name),name);
-
-    });
-
-    b.className="primary";
-
-    panel.append(b);
-
-    target.append(panel);
-
-  });
-
-  screen("library");
-
+screen("library");
 }
 
 function searchCards(value){
+if(!user)return;
+const q=value.trim().toLowerCase();
+const target=el("searchResults");
 
-  const q=value.trim().toLowerCase();
+if(!q){
+target.replaceChildren();
+return;
+}
 
-  const target=el("searchResults");
+const list=cards.filter(c=>
+[c.surgeon,c.specialty,c.procedure_name,
+...fields.map(([key])=>c[key]||"")]
+.join(" ").toLowerCase().includes(q)
+);
 
-  if(!q){
-
-    target.replaceChildren();
-
-    return;
-
-  }
-
-  const list=cards.filter(c=>
-
-    [c.surgeon,c.specialty,c.procedure,...c.notes]
-
-    .join(" ").toLowerCase().includes(q)
-
-  );
-
-  renderCards(list,target,()=>searchCards(value));
-
+renderCards(list,target,()=>searchCards(value));
 }
 
 function photoLibrary(){
-
-  el("libraryTitle").textContent="Photo Library";
-
-  el("cardList").textContent=
-
-    "Photograph uploads will be enabled after secure storage is configured.";
-
-  screen("library");
-
+if(!user)return lock();
+el("libraryTitle").textContent="Photo Library";
+el("cardList").textContent=
+"Photograph uploads will be enabled after secure storage is configured.";
+screen("library");
 }
 
+activate().catch(error=>{
+lock();
+status("Unable to connect: "+error.message);
+});
+
 </script>
-
 </body>
-
 </html>
