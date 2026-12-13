@@ -14,147 +14,237 @@
 
 <style>
 
-* { box-sizing: border-box; }
+* {box-sizing:border-box}
 
 body {
 
-  margin: 0;
+  margin:0;
 
-  background: #10243b;
+  background:#10243b;
 
-  color: white;
+  color:white;
 
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
 
 }
 
 main {
 
-  max-width: 950px;
+  max-width:950px;
 
-  margin: auto;
+  margin:auto;
 
-  padding: 28px 20px;
-
-}
-
-h1 {
-
-  font-size: 32px;
-
-  margin-bottom: 6px;
+  padding:28px 20px;
 
 }
 
-.subtitle {
+h1 {font-size:32px;margin-bottom:6px}
 
-  color: #b6c9da;
+.subtitle {color:#b6c9da;margin-bottom:24px}
 
-  margin-bottom: 28px;
+button,input,textarea {font:inherit}
 
-}
+button {cursor:pointer}
 
-input {
+input,textarea {
 
-  width: 100%;
+  width:100%;
 
-  padding: 17px;
+  padding:15px;
 
-  border: none;
+  border:1px solid #d5dce4;
 
-  border-radius: 12px;
+  border-radius:10px;
 
-  background: #203950;
-
-  color: white;
-
-  font-size: 17px;
-
-  margin-bottom: 24px;
+  font-size:17px;
 
 }
 
-input::placeholder {
+textarea {min-height:110px;resize:vertical}
 
-  color: #b6c9da;
+#search {
+
+  background:#203950;
+
+  color:white;
+
+  border:0;
+
+  margin-bottom:24px;
 
 }
+
+#search::placeholder {color:#b6c9da}
 
 .grid {
 
-  display: grid;
+  display:grid;
 
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns:repeat(2,1fr);
 
-  gap: 16px;
+  gap:16px;
 
 }
 
 .tile {
 
-  background: white;
+  background:white;
 
-  color: #10243b;
+  color:#10243b;
 
-  border-radius: 18px;
+  border-radius:18px;
 
-  border: none;
+  border:0;
 
-  min-height: 145px;
+  min-height:145px;
 
-  padding: 20px 8px;
+  padding:20px 8px;
 
-  font-size: 19px;
+  font-size:19px;
 
-  font-weight: 600;
+  font-weight:600;
 
 }
 
 .icon {
 
-  display: block;
+  display:block;
 
-  color: #087f8c;
+  color:#087f8c;
 
-  font-size: 38px;
+  font-size:38px;
 
-  margin-bottom: 12px;
+  margin-bottom:12px;
 
 }
 
-.create {
+.primary {
 
-  width: 100%;
+  width:100%;
 
-  background: #087f8c;
+  background:#087f8c;
 
-  color: white;
+  color:white;
 
-  border: none;
+  border:0;
 
-  border-radius: 14px;
+  border-radius:12px;
 
-  padding: 20px;
+  padding:17px;
 
-  font-size: 19px;
+  font-weight:600;
 
-  font-weight: 600;
+  margin-top:18px;
 
-  margin-top: 24px;
+}
+
+.panel {
+
+  background:white;
+
+  color:#10243b;
+
+  padding:20px;
+
+  border-radius:16px;
+
+  margin-top:16px;
+
+}
+
+label {
+
+  display:block;
+
+  font-weight:600;
+
+  margin:16px 0 8px;
+
+}
+
+details {
+
+  border-bottom:1px solid #d5dce4;
+
+  padding:18px 0;
+
+}
+
+summary {
+
+  cursor:pointer;
+
+  font-weight:600;
+
+  color:#087f8c;
+
+}
+
+details textarea {margin-top:15px}
+
+.back {
+
+  background:transparent;
+
+  color:white;
+
+  border:1px solid #7890a5;
+
+  border-radius:10px;
+
+  padding:12px 18px;
+
+}
+
+.actions {
+
+  display:flex;
+
+  flex-wrap:wrap;
+
+  gap:8px;
+
+  margin-top:16px;
+
+}
+
+.actions button {
+
+  padding:12px;
+
+  background:#edf5f6;
+
+  color:#087f8c;
+
+  border:0;
+
+  border-radius:8px;
 
 }
 
 footer {
 
-  text-align: center;
+  text-align:center;
 
-  color: #b6c9da;
+  color:#b6c9da;
 
-  font-size: 13px;
+  font-size:13px;
 
-  margin-top: 30px;
+  margin-top:30px;
 
 }
+
+.notice {
+
+  font-size:14px;
+
+  color:#b6c9da;
+
+  line-height:1.5;
+
+}
+
+[hidden] {display:none!important}
 
 </style>
 
@@ -164,6 +254,8 @@ footer {
 
 <main>
 
+<section id="home">
+
 <h1>My Surgical Cards</h1>
 
 <div class="subtitle">
@@ -172,77 +264,571 @@ Surgical Preference Card Library
 
 </div>
 
-<input type="search"
+<input id="search" type="search"
 
 placeholder="Search surgeons or procedures..."
 
-disabled>
+oninput="searchCards(this.value)">
 
 <div class="grid">
 
-<button class="tile" disabled>
+<button class="tile" onclick="groups('surgeon','Surgeons')">
 
-<span class="icon">♙</span>
-
-Surgeons
+<span class="icon">♙</span>Surgeons
 
 </button>
 
-<button class="tile" disabled>
+<button class="tile" onclick="groups('procedure','Procedures')">
 
-<span class="icon">☷</span>
-
-Procedures
+<span class="icon">☷</span>Procedures
 
 </button>
 
-<button class="tile" disabled>
+<button class="tile" onclick="groups('specialty','Specialties')">
 
-<span class="icon">✚</span>
-
-Specialties
+<span class="icon">✚</span>Specialties
 
 </button>
 
-<button class="tile" disabled>
+<button class="tile" onclick="photoLibrary()">
 
-<span class="icon">▧</span>
-
-Photo Library
+<span class="icon">▧</span>Photo Library
 
 </button>
 
-<button class="tile" disabled>
+<button class="tile" onclick="showCards(cards.filter(c=>c.favorite),'Favorites')">
 
-<span class="icon">☆</span>
-
-Favorites
+<span class="icon">☆</span>Favorites
 
 </button>
 
-<button class="tile" disabled>
+<button class="tile" onclick="showCards(cards,'All Cards')">
 
-<span class="icon">▤</span>
-
-All Cards
+<span class="icon">▤</span>All Cards
 
 </button>
 
 </div>
 
-<button class="create" disabled>
+<button class="primary" onclick="openCard()">
 
 + Create New Preference Card
 
 </button>
 
+<div id="searchResults"></div>
+
 <footer>
 
-My Surgical Cards · Design Preview
+My Surgical Cards · Version 2
 
 </footer>
 
+<p class="notice">
+
+Test version. Fictional information only.
+
+Cards are saved on this device, not synchronized.
+
+</p>
+
+</section>
+
+<section id="editor" hidden>
+
+<button class="back" onclick="goHome()">← Home</button>
+
+<h2 id="editorTitle">New Preference Card</h2>
+
+<form id="cardForm" class="panel">
+
+<label>Surgeon's Name</label>
+
+<input id="surgeon" required>
+
+<label>Specialty</label>
+
+<input id="specialty" required>
+
+<label>Procedure Name</label>
+
+<input id="procedure" required>
+
+<div id="sections"></div>
+
+<details>
+
+<summary>Setup Photographs</summary>
+
+<p>Secure photo storage will be added later.</p>
+
+</details>
+
+<button class="primary" type="submit">
+
+Save Preference Card
+
+</button>
+
+</form>
+
+</section>
+
+<section id="library" hidden>
+
+<button class="back" onclick="goHome()">← Home</button>
+
+<h2 id="libraryTitle"></h2>
+
+<div id="cardList"></div>
+
+</section>
+
 </main>
+
+<script>
+
+const fields = [
+
+  "Patient Positioning",
+
+  "Skin Prep",
+
+  "Draping",
+
+  "Instrument Trays",
+
+  "Individual Instruments",
+
+  "Equipment",
+
+  "Supplies & Disposables",
+
+  "Sutures",
+
+  "Medications & Solutions",
+
+  "Dressings",
+
+  "Surgeon's Special Preferences",
+
+  "Additional Notes"
+
+];
+
+const el = id => document.getElementById(id);
+
+const storageKey = "mySurgicalCardsV2";
+
+let cards = [];
+
+let editing = null;
+
+try {
+
+  cards = JSON.parse(localStorage.getItem(storageKey) || "[]");
+
+  if (!Array.isArray(cards)) cards = [];
+
+} catch {
+
+  alert("Saved cards could not be loaded.");
+
+}
+
+fields.forEach((name,i)=>{
+
+  const details=document.createElement("details");
+
+  const summary=document.createElement("summary");
+
+  summary.textContent=name;
+
+  const area=document.createElement("textarea");
+
+  area.id="field"+i;
+
+  area.placeholder="Enter items, quantities or notes, one per line";
+
+  details.append(summary,area);
+
+  el("sections").append(details);
+
+});
+
+function screen(name){
+
+  ["home","editor","library"].forEach(id=>{
+
+    el(id).hidden=id!==name;
+
+  });
+
+  window.scrollTo(0,0);
+
+}
+
+function goHome(){
+
+  el("search").value="";
+
+  el("searchResults").replaceChildren();
+
+  screen("home");
+
+}
+
+function persist(next){
+
+  try {
+
+    localStorage.setItem(storageKey,JSON.stringify(next));
+
+    cards=next;
+
+    return true;
+
+  } catch {
+
+    alert("Unable to save. Please check your device storage.");
+
+    return false;
+
+  }
+
+}
+
+function openCard(id=null){
+
+  editing=id;
+
+  const card=cards.find(c=>c.id===id);
+
+  el("cardForm").reset();
+
+  el("editorTitle").textContent=card?
+
+    "Edit Preference Card":"New Preference Card";
+
+  ["surgeon","specialty","procedure"].forEach(key=>{
+
+    el(key).value=card?card[key]:"";
+
+  });
+
+  fields.forEach((name,i)=>{
+
+    el("field"+i).value=card?(card.notes[i]||""):"";
+
+  });
+
+  document.querySelectorAll("#editor details").forEach(d=>d.open=false);
+
+  screen("editor");
+
+}
+
+el("cardForm").addEventListener("submit",event=>{
+
+  event.preventDefault();
+
+  const previous=cards.find(c=>c.id===editing);
+
+  const card={
+
+    id:editing||crypto.randomUUID(),
+
+    surgeon:el("surgeon").value.trim(),
+
+    specialty:el("specialty").value.trim(),
+
+    procedure:el("procedure").value.trim(),
+
+    favorite:previous?previous.favorite:false,
+
+    notes:fields.map((name,i)=>el("field"+i).value)
+
+  };
+
+  if(!card.surgeon||!card.specialty||!card.procedure){
+
+    alert("Please complete the first three fields.");
+
+    return;
+
+  }
+
+  const next=cards.filter(c=>c.id!==card.id);
+
+  next.push(card);
+
+  if(persist(next)){
+
+    showCards(cards,"All Cards");
+
+  }
+
+});
+
+function button(label,action){
+
+  const b=document.createElement("button");
+
+  b.textContent=label;
+
+  b.onclick=action;
+
+  return b;
+
+}
+
+function renderCards(list,target,refresh){
+
+  target.replaceChildren();
+
+  if(!list.length){
+
+    const p=document.createElement("p");
+
+    p.textContent="No preference cards found.";
+
+    target.append(p);
+
+    return;
+
+  }
+
+  list.forEach(card=>{
+
+    const panel=document.createElement("div");
+
+    panel.className="panel";
+
+    const title=document.createElement("h3");
+
+    title.textContent=(card.favorite?"★ ":"")+card.procedure;
+
+    const info=document.createElement("p");
+
+    info.textContent=card.surgeon+" · "+card.specialty;
+
+    const actions=document.createElement("div");
+
+    actions.className="actions";
+
+    actions.append(
+
+      button("View",()=>viewCard(card.id)),
+
+      button("Edit",()=>openCard(card.id)),
+
+      button(card.favorite?"★ Unfavorite":"☆ Favorite",()=>{
+
+        const next=cards.map(c=>c.id===card.id?
+
+          {...c,favorite:!c.favorite}:c);
+
+        if(persist(next))refresh();
+
+      }),
+
+      button("Duplicate",()=>{
+
+        const copy={
+
+          ...card,
+
+          id:crypto.randomUUID(),
+
+          favorite:false,
+
+          procedure:card.procedure+" (Copy)"
+
+        };
+
+        if(persist([...cards,copy]))openCard(copy.id);
+
+      }),
+
+      button("Delete",()=>{
+
+        if(confirm("Delete this preference card?")){
+
+          if(persist(cards.filter(c=>c.id!==card.id)))refresh();
+
+        }
+
+      })
+
+    );
+
+    panel.append(title,info,actions);
+
+    target.append(panel);
+
+  });
+
+}
+
+function showCards(list,title){
+
+  el("libraryTitle").textContent=title;
+
+  const ids=list.map(c=>c.id);
+
+  renderCards(list,el("cardList"),()=>{
+
+    const updated=title==="All Cards"?cards:
+
+      title==="Favorites"?cards.filter(c=>c.favorite):
+
+      cards.filter(c=>ids.includes(c.id));
+
+    showCards(updated,title);
+
+  });
+
+  screen("library");
+
+}
+
+function viewCard(id){
+
+  const card=cards.find(c=>c.id===id);
+
+  if(!card)return;
+
+  el("libraryTitle").textContent=card.procedure;
+
+  const target=el("cardList");
+
+  target.replaceChildren();
+
+  const panel=document.createElement("div");
+
+  panel.className="panel";
+
+  const info=document.createElement("h3");
+
+  info.textContent=card.surgeon+" · "+card.specialty;
+
+  panel.append(info);
+
+  fields.forEach((name,i)=>{
+
+    const heading=document.createElement("h4");
+
+    heading.textContent=name;
+
+    const notes=document.createElement("p");
+
+    notes.style.whiteSpace="pre-wrap";
+
+    notes.textContent=card.notes[i]||"Not entered";
+
+    panel.append(heading,notes);
+
+  });
+
+  const actions=document.createElement("div");
+
+  actions.className="actions";
+
+  actions.append(
+
+    button("Edit Card",()=>openCard(id)),
+
+    button("All Cards",()=>showCards(cards,"All Cards"))
+
+  );
+
+  panel.append(actions);
+
+  target.append(panel);
+
+  screen("library");
+
+}
+
+function groups(key,title){
+
+  el("libraryTitle").textContent=title;
+
+  const target=el("cardList");
+
+  target.replaceChildren();
+
+  const names=[...new Set(cards.map(c=>c[key]))].sort();
+
+  if(!names.length){
+
+    target.textContent="No cards yet. Create a preference card first.";
+
+  }
+
+  names.forEach(name=>{
+
+    const panel=document.createElement("div");
+
+    panel.className="panel";
+
+    const b=button(name,()=>{
+
+      showCards(cards.filter(c=>c[key]===name),name);
+
+    });
+
+    b.className="primary";
+
+    panel.append(b);
+
+    target.append(panel);
+
+  });
+
+  screen("library");
+
+}
+
+function searchCards(value){
+
+  const q=value.trim().toLowerCase();
+
+  const target=el("searchResults");
+
+  if(!q){
+
+    target.replaceChildren();
+
+    return;
+
+  }
+
+  const list=cards.filter(c=>
+
+    [c.surgeon,c.specialty,c.procedure,...c.notes]
+
+    .join(" ").toLowerCase().includes(q)
+
+  );
+
+  renderCards(list,target,()=>searchCards(value));
+
+}
+
+function photoLibrary(){
+
+  el("libraryTitle").textContent="Photo Library";
+
+  el("cardList").textContent=
+
+    "Photograph uploads will be enabled after secure storage is configured.";
+
+  screen("library");
+
+}
+
+</script>
 
 </body>
 
