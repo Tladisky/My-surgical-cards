@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -53,7 +52,27 @@ footer{text-align:center;color:#b6c9da;font-size:13px;margin-top:30px}
 <input id="password" type="password" autocomplete="current-password" required>
 <button class="primary" type="submit">Sign In</button>
 </form>
-<footer>My Surgical Cards · Version 4</footer>
+<button id="forgotPassword" class="back" style="width:100%;margin-top:12px" type="button">Forgot Password?</button>
+<footer>My Surgical Cards · Version 5</footer>
+</section>
+<section id="forgot" hidden>
+<h1>Reset Password</h1>
+<form id="forgotForm" class="panel">
+<label for="resetEmail">Email Address</label>
+<input id="resetEmail" type="email" autocomplete="email" required>
+<button class="primary" type="submit">Send Reset Email</button>
+</form>
+<button class="back" style="margin-top:12px" id="backLogin">Back to Sign In</button>
+</section>
+<section id="recovery" hidden>
+<h1>Create New Password</h1>
+<form id="recoveryForm" class="panel">
+<label for="newPassword">New Password (at least 12 characters)</label>
+<input id="newPassword" type="password" autocomplete="new-password" minlength="12" required>
+<label for="confirmPassword">Confirm New Password</label>
+<input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required>
+<button class="primary" type="submit">Change Password</button>
+</form>
 </section>
 
 <div id="account" hidden>
@@ -97,7 +116,7 @@ oninput="searchCards(this.value)">
 </button>
 
 <div id="searchResults"></div>
-<footer>My Surgical Cards · Version 4</footer>
+<footer>My Surgical Cards · Version 5</footer>
 <p class="notice">Cloud test version. Fictional information only until security and synchronization are verified.</p>
 </section>
 
@@ -173,7 +192,7 @@ el("status").textContent=message;
 function screen(name){
 clearPhotoUrls();
 document.querySelectorAll("dialog").forEach(d=>d.remove());
-["login","home","editor","library"].forEach(id=>{
+["login","home","editor","library","forgot","recovery"].forEach(id=>{
 el(id).hidden=id!==name;
 });
 el("account").hidden=!user;
@@ -202,6 +221,8 @@ el("loginForm").querySelector("button").disabled=true;
 throw new Error("Supabase library unavailable");
 }
 
+let recovering=false;
+let recoveryLink=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
 const db=window.supabase.createClient(
 SUPABASE_URL,SUPABASE_KEY
 );
@@ -255,7 +276,9 @@ busy=false;
 }
 
 async function activate(){
+if(recovering||recoveryLink)return;
 const {data,error}=await db.auth.getUser();
+if(recovering)return;
 if(error||!data.user){
 lock();
 status("Please sign in.");
@@ -307,7 +330,29 @@ busy=false;
 }
 }
 
+el("forgotPassword").onclick=()=>{if(busy)return;el("resetEmail").value=el("email").value;screen("forgot");status("");};
+el("backLogin").onclick=()=>{if(!busy){recoveryLink=false;screen("login");status("");}};
+el("forgotForm").onsubmit=async event=>{
+ event.preventDefault();if(busy)return;busy=true;
+ const submit=event.target.querySelector("button");submit.disabled=true;
+ try{const {error}=await db.auth.resetPasswordForEmail(el("resetEmail").value.trim(),{redirectTo:"https://tladisky.github.io/My-surgical-cards/"});if(error)throw error;status("If the account is eligible, a reset email will arrive. Check your inbox and junk folder.");}
+ catch(error){status("Unable to request reset: "+error.message);}finally{busy=false;submit.disabled=false;}
+};
+el("recoveryForm").onsubmit=async event=>{
+ event.preventDefault();if(busy||!recovering)return;
+ const password=el("newPassword").value;
+ if(password!==el("confirmPassword").value){status("Passwords do not match.");return;}
+ busy=true;const submit=event.target.querySelector("button");submit.disabled=true;
+ try{const {error}=await db.auth.updateUser({password});if(error)throw error;
+ event.target.reset();const result=await db.auth.signOut();if(result.error)throw result.error;
+ recovering=false;recoveryLink=false;lock();status("Password changed. Sign in with your new password.");}
+ catch(error){status("Password recovery could not finish: "+error.message);}finally{busy=false;submit.disabled=false;}
+};
 db.auth.onAuthStateChange((event)=>{
+if(event==="PASSWORD_RECOVERY"){
+ recovering=true;user=null;clearPrivate();screen("recovery");status("Enter and confirm your new password.");
+}
+
 if(event==="SIGNED_OUT"){
 lock();
 status("Signed out. Please sign in.");
@@ -641,7 +686,10 @@ function photoLibrary(){
  for(const card of cards){const panel=document.createElement("div");panel.className="panel";const h=document.createElement("h3");h.textContent=card.procedure_name+" · "+card.surgeon;panel.append(h,button("View card / manage photos",()=>viewCard(card.id)));const photos=document.createElement("div");panel.append(photos);target.append(panel);renderPhotos(card,photos,false);}
 }
 
-activate().catch(error=>{
+if(recoveryLink){
+ if(!recovering){screen("login");status("Checking password reset link...");}
+ db.auth.getSession().then(({error})=>{if(!recovering){status("Reset link could not be verified. Request a new reset email.");}}).catch(()=>status("Reset link could not be verified."));
+}else activate().catch(error=>{
 lock();
 status("Unable to connect: "+error.message);
 });
